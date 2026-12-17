@@ -1,10 +1,10 @@
 # DVF — Analyse du marché immobilier français à grande échelle
 
-Projet académique de M2 Data Science · **Big Data at Scale** · réalisé en binôme sur Databricks.
+Projet académique de M2 Data Science · **Big Data at Scale** · réalisé sur Databricks.
 
 ## Résumé
 
-Ce projet exploite les données géolocalisées des **Demandes de valeurs foncières (DVF)** pour étudier le prix au m² des logements en France, construire un modèle d'estimation immobilière et évaluer l'utilité du traitement distribué. Il couvre cinq années de transactions, de juillet 2021 à juin 2026.
+Ce projet exploite les données géolocalisées des Demandes de valeurs foncières (DVF) pour étudier le prix au m² des logements en France, construire un modèle d'estimation immobilière et évaluer l'utilité du traitement distribué. Il couvre cinq années de transactions, de juillet 2021 à juin 2026.
 
 L'étude s'articule autour de deux questions :
 
@@ -73,7 +73,7 @@ Les fichiers CSV gzip sont conservés dans un volume puis convertis en table Del
 
 Le stockage Delta repose sur des fichiers Parquet, qui permettent notamment l'élagage des colonnes et l'exploitation de statistiques de fichiers ; le journal transactionnel Delta ajoute la gestion des versions et des transactions.
 
-Sur le benchmark de calcul du prix moyen (une colonne), la durée mesurée est passée de **9,81 s (CSV gzip) à 0,74 s (Delta)**, soit un facteur d'environ 13,3. Une autre exécution a donné 9,50 s contre 0,79 s. Le format physique et le plan de lecture comptent autant que la quantité de données.
+Sur le benchmark de calcul du prix moyen (une colonne), la durée mesurée est passée de 9,81 s (CSV gzip) à 0,74 s (Delta), soit un facteur d'environ 13,3. Une autre exécution a donné 9,50 s contre 0,79 s. Le format physique et le plan de lecture comptent autant que la quantité de données.
 
 ## 4. Silver — du fichier brut à une vente exploitable
 
@@ -98,7 +98,7 @@ La table `dvf_silver` représente une vente résidentielle retenue par mutation.
 | Aucun local professionnel associé | 4 267 558 |
 | Valeur foncière ≥ 1 000 € | 4 262 724 |
 | Surface bâtie entre 9 et 1 000 m² | 4 260 627 |
-| Prix entre 300 et 25 000 €/m² | **4 211 496** |
+| Prix entre 300 et 25 000 €/m² | 4 211 496 |
 
 Les seuils sont des choix de qualité et de périmètre, pas une définition universelle d'une transaction valide. Cette sélection exclut notamment les ventes groupées et certains biens atypiques.
 
@@ -106,16 +106,16 @@ La table Silver est stockée en Delta avec clustering sur la date de mutation et
 
 ## 5. Gold — analyse territoriale et optimisation
 
-Une table de dimension associe chaque département à sa région. L'enrichissement est réalisé par **broadcast join** : la petite table de correspondance est diffusée aux exécutants pour éviter de redistribuer inutilement les millions de ventes par clé de jointure.
+Une table de dimension associe chaque département à sa région. L'enrichissement est réalisé par broadcast join : la petite table de correspondance est diffusée aux exécutants pour éviter de redistribuer inutilement les millions de ventes par clé de jointure.
 
-L'expérience compare une stratégie avec redistribution et une stratégie broadcast sur une même question analytique : **1,50 s contre 0,90 s**, environ ×1,67 sur les meilleures durées observées. Les plans montrent trois échanges de partitionnement par hachage contre un ; une collecte finale subsiste. Les médianes sont approchées : l'égalité stricte des sorties n'a pas été obtenue pour cette comparaison.
+L'expérience compare une stratégie avec redistribution et une stratégie broadcast sur une même question analytique : 1,50 s contre 0,90 s, environ ×1,67 sur les meilleures durées observées. Les plans montrent trois échanges de partitionnement par hachage contre un ; une collecte finale subsiste. Les médianes sont approchées : l'égalité stricte des sorties n'a pas été obtenue pour cette comparaison.
 
-La table `dvf_gold_dep_mois` agrège **toutes les lignes Silver**, sans filtre métier supplémentaire, par région, département, année, mois et type de logement :
+La table `dvf_gold_dep_mois` agrège toutes les lignes Silver, sans filtre métier supplémentaire, par région, département, année, mois et type de logement :
 
 - nombre de ventes ;
 - prix médian au m², calculé par percentile approximatif.
 
-La région sert aux analyses régionales, mais n'ajoute pas de granularité au département dont elle dépend. La table passe de 4,21 millions à **11 636 lignes**. Sur un calcul de volumes par région et année, la lecture de Gold donne les mêmes comptes que Silver avec jointure, en 0,35 s contre 0,66 s. Les comptes sont additionnables ; une médiane de médianes ne permet pas de retrouver une médiane globale exacte.
+La région sert aux analyses régionales, mais n'ajoute pas de granularité au département dont elle dépend. La table passe de 4,21 millions à 11 636 lignes. Sur un calcul de volumes par région et année, la lecture de Gold donne les mêmes comptes que Silver avec jointure, en 0,35 s contre 0,66 s. Les comptes sont additionnables ; une médiane de médianes ne permet pas de retrouver une médiane globale exacte.
 
 ### Observations descriptives
 
@@ -130,12 +130,12 @@ Ces associations sont descriptives, non causales. Les variations annuelles peuve
 
 ### Cible et protocole temporel
 
-Le modèle estime le **prix de vente au m² d'un logement individuel**, non le volume de transactions ni la médiane Gold d'un département. Il s'entraîne sur Silver enrichie.
+Le modèle estime le prix de vente au m² d'un logement individuel, non le volume de transactions ni la médiane Gold d'un département. Il s'entraîne sur Silver enrichie.
 
 Après exclusion des coordonnées absentes :
 
-- entraînement : juillet 2021 à décembre 2024, **3 004 035 ventes** ;
-- test : 2025, **813 565 ventes** ;
+- entraînement : juillet 2021 à décembre 2024, 3 004 035 ventes ;
+- test : 2025, 813 565 ventes ;
 - comparaison du notebook 4 : échantillon fixe du test de 199 808 ventes ;
 - données 2026 non utilisées dans ces évaluations.
 
@@ -173,14 +173,14 @@ Les statistiques géographiques reposent exclusivement sur la période d'entraî
 
 **HGB** : Histogram-based Gradient Boosting ; **GBT** : Gradient-Boosted Trees. scikit-learn travaille sur un échantillon ramené en mémoire locale ; Spark MLlib entraîne sur un DataFrame distribué. Les temps ne couvrent pas exactement les mêmes opérations (conversion pandas et fit côté scikit-learn, fit du pipeline côté MLlib). Les algorithmes et hyperparamètres ne sont pas identiques ; il ne s'agit pas d'une comparaison contrôlée des bibliothèques.
 
-**Résultat central :** la variante B à 10 % atteint 735,6 €/m², environ 8,2 % de mieux que la baseline communale. Passer de 10 % à 30 % n'améliore alors la MAE que de 4 €/m². Toutefois, les statistiques géographiques de B ont été calculées sur les **3 millions de ventes historiques** : réduire le nombre de lignes utilisées pour le fit n'équivaut pas à ne disposer que de 10 % de l'information initiale.
+**Résultat central :** la variante B à 10 % atteint 735,6 €/m², environ 8,2 % de mieux que la baseline communale. Passer de 10 % à 30 % n'améliore alors la MAE que de 4 €/m². Toutefois, les statistiques géographiques de B ont été calculées sur les 3 millions de ventes historiques : réduire le nombre de lignes utilisées pour le fit n'équivaut pas à ne disposer que de 10 % de l'information initiale.
 
 ## 7. Python en parallèle
 
 Deux approches complémentaires sont mises en œuvre :
 
-1. **Inférence distribuée.** Un modèle scikit-learn B entraîné sur 10 % des ventes historiques est utilisé au sein d'une pandas UDF. Spark répartit les données de test et exécute la prédiction par lots, avec des échanges Arrow entre JVM et Python. Résultat : **813 565 prédictions sur 2025, MAE 736,8 €/m²**, en 24,80 s pour la prédiction et l'écriture Delta.
-2. **Entraînement par région.** `groupBy("region").applyInPandas(...)` permet de traiter indépendamment les groupes régionaux avec scikit-learn. Les quatorze modèles sont entraînés sur leurs historiques régionaux complets, puis évalués sur les ventes 2025 correspondantes. La MAE pondérée descend à **695,0 €/m²**, soit 41,8 €/m² de moins (5,7 %).
+1. **Inférence distribuée.** Un modèle scikit-learn B entraîné sur 10 % des ventes historiques est utilisé au sein d'une pandas UDF. Spark répartit les données de test et exécute la prédiction par lots, avec des échanges Arrow entre JVM et Python. Résultat : 813 565 prédictions sur 2025, MAE 736,8 €/m², en 24,80 s pour la prédiction et l'écriture Delta.
+2. **Entraînement par région.** `groupBy("region").applyInPandas(...)` permet de traiter indépendamment les groupes régionaux avec scikit-learn. Les quatorze modèles sont entraînés sur leurs historiques régionaux complets, puis évalués sur les ventes 2025 correspondantes. La MAE pondérée descend à 695,0 €/m², soit 41,8 €/m² de moins (5,7 %).
 
 L'expérience met en évidence la possibilité de distribuer les données et le code Python sans obliger à utiliser MLlib pour chaque modèle. La comparaison régionale combine toutefois spécialisation géographique et utilisation de davantage de lignes d'entraînement ; elle ne permet pas d'isoler leurs contributions.
 
@@ -196,26 +196,6 @@ Principales pistes d'amélioration :
 - analyse des erreurs par territoire, type de logement, gamme de prix et niveau de couverture ;
 - mesures répétées de temps, mémoire, coûts et scalabilité sur plusieurs configurations ;
 - traitement des limites de qualité de DVF et intégration de variables complémentaires.
-
-## 9. Compétences mobilisées
-
-| Domaine | Notions appliquées |
-|---|---|
-| Data engineering | Ingestion, ETL, architecture médaillon, reconstruction de transactions à partir de données tabulaires, typage, agrégations, déduplication, contrôles qualité |
-| Big Data | Spark DataFrames, exécution paresseuse, driver/executors, partitions, shuffles, plans physiques, broadcast join |
-| Stockage | Parquet, Delta Lake, ACID, versionnement, clustering et data skipping |
-| Analyse | Statistiques descriptives, médianes, segmentation géographique, représentativité d'échantillons |
-| Machine learning | Régression supervisée, gradient boosting, régression linéaire, feature engineering, baselines, MAE, courbe d'apprentissage, séparation temporelle |
-| Expérimentation | Comparaison mesurée de stratégies, suivi des runs MLflow, discussion des biais, limites et compromis |
-| Python distribué | pandas UDF, Arrow, groupement et exécution de fonctions Python via Spark |
-
-## 10. Reproductibilité et disponibilité du code
-
-Ce dépôt documente une étude académique réalisée sur Databricks. Le README décrit les notebooks d'origine et leurs résultats ; il ne suppose pas que ces notebooks ou les données soient publiés avec le dépôt.
-
-Pour reproduire le projet, il faudrait récupérer les fichiers DVF géolocalisés de la période étudiée, configurer un environnement Spark compatible avec Delta Lake, recréer les tables et chemins de stockage, installer les dépendances Python et exécuter les cinq étapes dans l'ordre. Les notebooks intègrent des conventions propres à Databricks (Unity Catalog, volumes, affichage, calcul serverless et Photon). La logique PySpark, pandas et scikit-learn est réutilisable hors Databricks, moyennant adaptation de ces éléments et des fonctionnalités Delta utilisées.
-
-Les données brutes, identifiants de transactions détaillés et paramètres propres à l'espace de travail n'ont pas vocation à être recopiés dans un dépôt de documentation.
 
 ## Conclusion
 
